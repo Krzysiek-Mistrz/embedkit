@@ -35,7 +35,7 @@ typedef enum {
 typedef struct {
     frame_state_t state;
     uint8_t *buf;
-    uint8_t buf_size;
+    size_t buf_size;
     uint8_t expected_len;
     size_t received;
     uint8_t crc;
