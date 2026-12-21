@@ -1,0 +1,47 @@
+' embedkit architecture diagram, render w/ PlantUML, VS Code: extension "PlantUML", Alt+D 2 preview
+'
+' reading order:
+'   1. lib/bits.h             bit ops, packing, crc8 / crc16 / crc32
+'   2. lib/ringbuf.h          SPSC ring buffer, ISR -> main loop
+'   3. lib/frame_parser.h     0x7E | len | payload | crc8 as a byte by byte fsm
+'   4. transport/transport.h  transport_t, a byte pipe between a codec and an interface
+
+@startuml layers
+title Layers
+skinparam componentStyle rectangle
+
+component "your app" as app
+package "embedkit" {
+  package "lib/ no hardware deps" {
+    component "bits\nbit ops, crc" as bits
+    component "ringbuf\nSPSC" as rb
+    component "fsm\ntable driven" as fsm
+    component "debounce" as deb
+    component "frame_parser\n+ frame_encode" as fp
+  }
+  package "transport/" {
+    component "transport_t\nwrite + read + ctx" as tr
+    component "transport_mem\nloopback, any platform" as mem
+    component "transport_tty\nposix only" as tty
+  }
+}
+component "your backend\nUART / CAN / TCP ..." as own
+node "real hardware" as hw
+
+app --> rb
+app --> fp
+app --> fsm
+app --> deb
+app --> tr
+fp --> bits : crc8
+tr <|.. mem
+tr <|.. tty
+tr <|.. own
+own --> hw
+
+note bottom of tr
+  lib/ never includes a HAL or an RTOS header.
+  hardware goes in through a transport_t that your app fills,
+  so the codecs dont care where the bytes come from.
+end note
+@enduml

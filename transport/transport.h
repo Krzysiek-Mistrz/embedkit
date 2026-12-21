@@ -12,7 +12,7 @@ extern "C" {
 typedef int (*transport_write_fn)(void *ctx, const uint8_t *data, size_t len);
 typedef int (*transport_read_fn)(void *ctx, uint8_t *buf, size_t len);
 
-/*
+/**
 @brief byte pipe obj w/ read & write funcs -> codec 
 doesnt give a shit about what iface behind(uart, tcp, ...)
 */ 
@@ -22,7 +22,7 @@ typedef struct {
     void *ctx;
 } transport_t;
 
-/*
+/**
 @brief writes all B through transport_t & returns 0 
 on success or -1 on failure
 */

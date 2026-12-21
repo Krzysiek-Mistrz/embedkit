@@ -27,18 +27,18 @@ typedef struct {
     void *ctx;
 } fsm_t;
 
-// @brief initializes fsm
+/// @brief initializes fsm
 void fsm_init(fsm_t *f, const fsm_transition_t *table, size_t table_len,
               int initial_state, void *ctx);
 
-// @brief returns true if transition found. 
-// order:
-// 1. find row for (current state, event)
-// 2. set new state
-// 3. call action (in new state)
+/// @brief returns true if transition found. 
+/// order:
+/// 1. find row for (current state, event)
+/// 2. set new state
+/// 3. call action (in new state)
 bool fsm_dispatch(fsm_t *f, int event);
 
-// @brief returns current state
+/// @brief returns current state
 static inline int fsm_state(const fsm_t *f) {
     return f->state;
 }
