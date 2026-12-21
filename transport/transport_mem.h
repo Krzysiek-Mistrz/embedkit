@@ -11,7 +11,7 @@ extern "C" {
 
 #define TRANSPORT_MEM_CAPACITY 256U
 
-/*
+/**
 @brief loopback transp in mem -> its for testing purposes
 */
 typedef struct {
@@ -19,7 +19,7 @@ typedef struct {
     uint8_t storage[TRANSPORT_MEM_CAPACITY];
 } transport_mem_t;
 
-/*
+/**
 @brief prepares loopback & fills out transport handle
 */
 int transport_mem_init(transport_mem_t *mem, transport_t *out);

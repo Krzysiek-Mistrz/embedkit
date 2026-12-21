@@ -1,5 +1,7 @@
 # embedkit
 
+![Version](https://img.shields.io/github/v/tag/Krzysiek-Mistrz/embedkit) [![CI](https://github.com/Krzysiek-Mistrz/embedkit/actions/workflows/ci.yml/badge.svg)](https://github.com/Krzysiek-Mistrz/embedkit/actions/workflows/ci.yml) ![License](https://img.shields.io/badge/license-Modified%20MIT-blue) ![C11](https://img.shields.io/badge/C-11-informational)
+
 C lib 4 embedded systems practice, tested using GoogleTest
 and subsequently used—without modifications—on an nRF52840 (via Zephyr / nRF Connect SDK).
 Can be used also on other embedded systems like esp32 or stm32 platforms...
@@ -10,6 +12,43 @@ transport/  transport_t interface + mem (any platform) & tty (posix only) backen
 examples/   demo_loopback, demo_tty_listen
 tests/      GoogleTest-based tests
 ```
+
+## Features
+
+- `bits`: bit ops, field extract / insert, byte packing in both endians, CRC-8, CRC-16 and CRC-32
+- `ringbuf`: SPSC ring buffer, safe from an ISR to the main loop on Cortex-M
+- `fsm`: table driven state machine, state + event -> next state + action
+- `debounce`: fixed interval input debouncer
+- `frame_parser`: `0x7E | len | payload | crc8` as a byte by byte fsm, plus `frame_encode`
+- `transport_t`: byte pipe between a codec and an interface, mem and tty backends included
+
+## Architecture
+
+![architecture](docs/img/architecture.png)
+
+Source in [docs/architecture.puml](docs/architecture.puml).
+
+## Supported platforms and requirements
+
+| Platform | Status |
+|---|---|
+| PC, Linux | unit tests + demos in CI |
+| nRF52840 via Zephyr / nRF Connect SDK | used w/o modifications, see below |
+| ESP32, STM32 | no hardware deps in `lib/`, not tried on hardware |
+
+Requirements: a C11 compiler, GCC or Clang for the `__atomic_*` built-ins. CMake 3.20+ and GoogleTest for the tests,
+system gtest is used if found, else it is downloaded.
+
+## Installation
+
+```cmake
+# as a git submodule, CMake firmware or PC project
+add_subdirectory(embedkit)
+target_link_libraries(app PRIVATE embedkit)
+```
+
+Tests and demos r built only when embedkit is the top project, `-DEMBEDKIT_BUILD_TESTS=OFF` and
+`-DEMBEDKIT_BUILD_EXAMPLES=OFF` switch them off. Zephyr: see the sample below, add the sources by hand.
 
 ## Build and testing on PC
 
@@ -35,7 +74,7 @@ Principle: The `lib/` directory contains no includes 4m Zephyr or any HAL. Hardw
 
 ```
 workspace/
-├── embedded-practice/lib/...
+├── embedkit/lib/...
 └── my_app/ 
 ├── CMakeLists.txt 
 ├── prj.conf 
@@ -49,7 +88,7 @@ cmake_minimum_required(VERSION 3.20.0)
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(my_app)
 
-set(LIB ${CMAKE_CURRENT_SOURCE_DIR}/../embedded-practice/lib)
+set(LIB ${CMAKE_CURRENT_SOURCE_DIR}/../embedkit/lib)
 target_sources(app PRIVATE 
 src/main.c 
 ${LIB}/bits.c ${LIB}/ringbuf.c ${LIB}/fsm.c ${LIB}/debounce.c ${LIB}/frame_parser.c
@@ -76,7 +115,7 @@ static frame_parser_t parser;
 
 static void uart_isr(const struct device *dev, void *user)
 { 
-  uint8_tb; 
+  uint8_t b; 
   while (uart_irq_update(dev) && uart_irq_rx_ready(dev)) { 
     if (uart_fifo_read(dev, &b, 1) == 1) { 
       ringbuf_push(&rx_rb, b);
@@ -97,6 +136,13 @@ int main(void)
   }
 }
 ```
+
+## Examples
+
+| File | What it does |
+|---|---|
+| `examples/demo_loopback.c` | encode a frame, push it through `transport_mem`, parse it back, built & run in CI |
+| `examples/demo_tty_listen.c` | read frames from a serial port, `build/demo_tty_listen /dev/ttyACM0` |
 
 ## Notes
 

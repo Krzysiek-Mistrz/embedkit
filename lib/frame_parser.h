@@ -1,4 +1,4 @@
-/*
+/**
  * @file frame_parser.h
  * @brief byte 4 byte frame parser w/ crc implemented as fsm
  * frame format:
@@ -46,14 +46,14 @@ typedef struct {
     uint32_t too_long_errors;
 } frame_parser_t;
 
-// @brief 4 frame parser fsm init
+/// @brief 4 frame parser fsm init
 void frame_parser_init(frame_parser_t *p, uint8_t *buf, size_t buf_size, 
                        frame_cb_t on_frame, void *user);
 
-// @brief feed byte 2 the frame parser
+/// @brief feed byte 2 the frame parser
 void frame_parser_feed(frame_parser_t *p, uint8_t byte);
 
-// @brief creates frame in out
+/// @brief creates frame in out
 size_t frame_encode(const uint8_t *payload, uint8_t len, uint8_t *out, size_t out_size);
 
 #ifdef __cplusplus
