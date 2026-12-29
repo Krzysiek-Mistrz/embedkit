@@ -7,6 +7,8 @@ versions follow [Semantic Versioning](https://semver.org/): MAJOR breaks the API
 
 ### Added
 - `lib/embedkit.h`, one include 4 the whole lib, single headers work as b4
+- README links 2 STM32F407 examples, a `transport_t` over udp & one over CAN
+- CONTRIBUTING.md & a link 2 it in the README
 
 ## [0.1.0] - 2026-12-21
 
