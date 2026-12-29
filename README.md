@@ -34,7 +34,8 @@ Source in [docs/architecture.puml](docs/architecture.puml).
 |---|---|
 | PC, Linux | unit tests + demos in CI |
 | nRF52840 via Zephyr / nRF Connect SDK | used w/o modifications, see below |
-| ESP32, STM32 | no hardware deps in `lib/`, not tried on hardware |
+| STM32F407 via CubeMX HAL | framed echo over CAN & udp verified on hardware, see [Examples](#examples) |
+| ESP32 | no hardware deps in `lib/`, not tried on hardware |
 
 Requirements: a C11 compiler, GCC or Clang for the `__atomic_*` built-ins. CMake 3.20+ and GoogleTest for the tests,
 system gtest is used if found, else it is downloaded.
@@ -146,6 +147,12 @@ int main(void)
 | `examples/demo_loopback.c` | encode a frame, push it through `transport_mem`, parse it back, built & run in CI |
 | `examples/demo_tty_listen.c` | read frames from a serial port, `build/demo_tty_listen /dev/ttyACM0` |
 
+On real hardware: [eth_prj](https://github.com/Krzysiek-Mistrz/stm32_simple_projects/tree/main/eth_prj), STM32F407 + LAN8720.
+It wraps lwIP udp into a `transport_t` in `transport_udp.c` and echoes frames w/ `frame_parser`, embedkit comes in as a git submodule.
+
+[can_prj](https://github.com/Krzysiek-Mistrz/stm32_simple_projects/tree/main/can_prj), STM32F407 + SN65HVD230.
+Same echo over CAN, the backend is `transport_can.c`.
+
 ## Notes
 
 - **SPSC Ringbuf**: Single-Producer, Single-Consumer. Works in an ISR -> main context on Cortex-M
@@ -162,6 +169,10 @@ live in ur app: they call HAL / Zephyr API inside `write` / `read` & fill a `tra
 In a Zephyr app add only `transport/transport.c` to `target_sources`.
 - The compiler used for nRF is `arm-none-eabi-gcc` from the Zephyr SDK; the library utilizes
 `__atomic_*` built-ins (GCC/Clang). If using a different compiler, replace these with `<stdatomic.h>`.
+
+## Contributing
+
+Issues & PRs welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > Sidenote:
 > This prj is hella old, I decided 2 post it now cause better then never type shit...  Like I always want the things I create 2 be perfect which in reality is never and can never be a case unortunately
