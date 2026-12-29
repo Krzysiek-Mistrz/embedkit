@@ -5,6 +5,9 @@ versions follow [Semantic Versioning](https://semver.org/): MAJOR breaks the API
 
 ## [Unreleased]
 
+### Added
+- `lib/embedkit.h`, one include 4 the whole lib, single headers work as b4
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

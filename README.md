@@ -47,6 +47,8 @@ add_subdirectory(embedkit)
 target_link_libraries(app PRIVATE embedkit)
 ```
 
+`#include "embedkit.h"` pulls in the whole lib, or include only the headers u need, ie. `ringbuf.h`.
+
 Tests and demos r built only when embedkit is the top project, `-DEMBEDKIT_BUILD_TESTS=OFF` and
 `-DEMBEDKIT_BUILD_EXAMPLES=OFF` switch them off. Zephyr: see the sample below, add the sources by hand.
 
